@@ -4,195 +4,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Shop EIYA | Our Products</title>
-  <meta name="description" content="Explore the EIYA food collection and discover products for your kitchen.">
+  <meta name="description" content="Explore the product collection from OMG Laxmi Foods and EIYA.">
+  <title>Our Products | OMG Laxmi Foods</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/products.css">
 
-  <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/products.css">
-
-  <script src="./js/products.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/products.js" defer></script>
 </head>
 
 <body class="products-page">
+<div class="page-shell">
 
-  <!-- Header -->
-  <header class="shop-header">
-    <a class="shop-logo" href="./index.html" aria-label="EIYA homepage">
-      EIYA<span>.</span>
-    </a>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a href="index.html" class="brand-logo" aria-label="OMG Laxmi Foods home">
+        <div class="lf-logo-wrap">
+          <img src="images/LFbg.png" alt="OMG Laxmi Foods logo"
+               onerror="this.style.display='none';">
+        </div>
+        <div class="brand-name">
+          <strong>OMG</strong>
+          <span>Laxmi Foods</span>
+        </div>
+      </a>
 
-    <nav class="shop-nav" aria-label="Main navigation">
-      <a href="./index.html">Home</a>
-      <a href="./products.html" class="active">Shop</a>
-      <a href="./about.html">About</a>
-      <a href="./recipes.html">Recipes</a>
-      <a href="./contact.html">Contact</a>
-    </nav>
+      <div class="sidebar-eiya">
+        <span class="sidebar-eiya-label">OUR CONSUMER BRAND</span>
+        <img src="images/eiyaabg.png" alt="EIYA">
+      </div>
 
-    <button class="cart-toggle" id="cart-toggle" type="button"
-      aria-label="View shopping cart">
-      Cart <span id="cart-count">0</span>
+      <div class="sidebar-label">EXPLORE</div>
+      <ul class="sidebar-nav">
+        <li><a href="index.html"><i class="fa-solid fa-house"></i><span>Home</span></a></li>
+        <li class="active"><a href="products.html"><i class="fa-solid fa-box-open"></i><span>Products</span></a></li>
+        <li><a href="about.html"><i class="fa-solid fa-building"></i><span>About Us</span></a></li>
+        <li><a href="recipes.html"><i class="fa-solid fa-utensils"></i><span>Recipes</span></a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-paper-plane"></i><span>Contact</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-bottom">
+      <p>Good food starts<br>with a good idea.</p>
+      <div class="socials">
+        <a href="https://instagram.com"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://facebook.com"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://youtube.com"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://linkedin.com"><i class="fa-brands fa-linkedin-in"></i></a>
+      </div>
+    </div>
+  </aside>
+
+  <header class="mobile-header">
+    <a href="index.html" class="mobile-logo"><strong>OMG</strong> Laxmi Foods</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
     </button>
   </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="shop-hero">
-      <div class="shop-hero-content">
-        <p class="eyebrow">WELCOME TO EIYA</p>
-        <h1>Good food.<br><span>Good choices.</span></h1>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <main class="main products-main">
+
+    <nav class="top-nav">
+      <div class="breadcrumb">
+        <span>OMG Laxmi Foods</span>
+        <i class="fa-solid fa-angle-right"></i>
+        <strong>Products</strong>
+      </div>
+      <div class="top-actions">
+        <a href="recipes.html">Recipes</a>
+        <a href="contact.html" class="nav-cta">Let's Talk <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </nav>
+
+    <section class="products-hero">
+      <div class="products-hero-copy">
+        <div class="products-eyebrow"><span></span> OUR PRODUCTS</div>
+        <h1>Goodness rooted<br>in <em>grains.</em></h1>
         <p>
-          Discover our collection of food products made for your everyday
-          kitchen and the moments you love sharing.
+          Explore the product range from OMG Laxmi Foods,
+          featuring our noodle and millet-based offerings.
         </p>
-        <a href="#catalogue" class="shop-hero-button">
-          Explore the collection ↓
+        <a class="products-primary-link" href="#product-catalogue">
+          Explore products <i class="fa-solid fa-arrow-down"></i>
         </a>
       </div>
 
-      <div class="shop-hero-decoration" aria-hidden="true">
-        <span>EIYA</span>
-        <span>Made for your table</span>
+      <div class="products-hero-art">
+        <img src="images/eiyaabg.png" alt="EIYA consumer brand">
+        <span>OMG LAXMI FOODS · SINCE 2020</span>
       </div>
+
+      <div class="products-hero-orb"></div>
     </section>
 
-    <!-- Product Catalogue -->
-    <section class="catalogue section-padding" id="catalogue">
-      <div class="catalogue-heading">
+    <section class="products-catalogue" id="product-catalogue">
+
+      <div class="products-section-heading">
         <div>
-          <p class="eyebrow">THE EIYA COLLECTION</p>
-          <h2>Find your favourites</h2>
-          <p class="catalogue-subtitle">
-            Explore the collection and find something for your kitchen.
-          </p>
+          <div class="products-eyebrow"><span></span> THE COLLECTION</div>
+          <h2>Find your favourites.</h2>
+          <p>Buy your favourites.</p>
         </div>
-        <p class="product-total" id="product-total" aria-live="polite"></p>
+        <span class="products-count" id="product-total">Loading products…</span>
       </div>
 
-      <div class="catalogue-controls">
-        <label class="search-box">
-          <span aria-hidden="true">⌕</span>
-          <input
-            type="search"
-            id="product-search"
-            placeholder="Search products..."
-            aria-label="Search products"
-          >
+      <div class="products-toolbar">
+        <label class="products-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="product-search" type="search" placeholder="Search products…" aria-label="Search products">
         </label>
 
-        <label class="sort-box">
+        <label class="products-sort">
           <span>Sort by</span>
-          <select id="product-sort" aria-label="Sort products">
+          <select id="product-sort">
             <option value="featured">Featured</option>
+            <option value="name">Name: A to Z</option>
             <option value="price-low">Price: low to high</option>
             <option value="price-high">Price: high to low</option>
-            <option value="name">Name: A to Z</option>
           </select>
         </label>
       </div>
 
-      <div class="category-filters" id="category-filters"
-        aria-label="Filter by category">
-        <button class="category-button active" type="button"
-          data-category="all">
-          All products
-        </button>
+      <div class="products-filters" id="category-filters"></div>
+
+      <div class="products-grid" id="product-grid">
+        <div class="products-loading">Loading the collection…</div>
       </div>
 
-      <div class="product-grid" id="product-grid">
-        <p class="catalogue-loading">Loading the EIYA collection...</p>
-      </div>
-
-      <p class="empty-products" id="empty-products" hidden>
-        No products found. Try another search or category.
+      <p class="products-empty" id="empty-products" hidden>
+        No products match your search.
       </p>
+
+      <p class="products-status" id="products-status" role="status"></p>
     </section>
 
-    <!-- Brand Message -->
-    <section class="shop-note">
-      <p class="eyebrow">A LITTLE SOMETHING FROM EIYA</p>
-      <h2>Bring something lovely to your table.</h2>
-      <a href="./about.html" class="shop-note-link">
-        Get to know EIYA →
+    <section class="products-bottom-note">
+      <div>
+        <div class="products-eyebrow"><span></span> FROM OUR TABLE TO YOURS</div>
+        <h2>Thoughtful food begins<br>with thoughtful making.</h2>
+      </div>
+      <a href="contact.html">
+        Product & business enquiries <i class="fa-solid fa-arrow-right"></i>
       </a>
     </section>
+
+    <footer class="products-footer">
+      <div class="products-footer-brand">
+        <img src="images/LFbg.png" alt="OMG Laxmi Foods">
+        <div>
+          <strong>OMG Laxmi Foods</strong>
+          <span>EIYA · Consumer food brand</span>
+        </div>
+      </div>
+
+      <p>© <span id="current-year"></span> OMG Laxmi Foods. All rights reserved.</p>
+      <a href="contact.html">Contact us</a>
+    </footer>
+
   </main>
-
-  <!-- Cart Overlay -->
-  <div class="cart-overlay" id="cart-overlay" hidden></div>
-
-  <!-- Cart Drawer -->
-  <aside class="cart-drawer" id="cart-drawer"
-    role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
-
-    <div class="cart-header">
-      <div>
-        <p class="eyebrow">YOUR EIYA SELECTION</p>
-        <h2 id="cart-title">Your cart</h2>
-      </div>
-      <button type="button" id="cart-close" class="cart-close"
-        aria-label="Close cart">×</button>
-    </div>
-
-    <div class="cart-items" id="cart-items"></div>
-
-    <div class="cart-footer">
-      <div class="cart-subtotal">
-        <span>Subtotal</span>
-        <strong id="cart-subtotal">₹0.00</strong>
-      </div>
-
-      <p class="cart-disclaimer">
-        Delivery charges and final totals will be confirmed at checkout.
-      </p>
-
-      <button class="checkout-button" id="checkout-button" type="button">
-        Continue to checkout
-      </button>
-
-      <p class="cart-message" id="cart-message" aria-live="polite"></p>
-    </div>
-  </aside>
-
-  <!-- Footer -->
-  <footer class="shop-footer">
-    <a class="shop-logo footer-logo" href="./index.html">
-      EIYA<span>.</span>
-    </a>
-    <p>Good food. Good choices.</p>
-
-    <div class="footer-links">
-      <a href="./about.html">About</a>
-      <a href="./contact.html">Contact</a>
-      <a href="./recipes.html">Recipes</a>
-    </div>
-
-    <p class="footer-copy">
-      © <span id="current-year"></span> EIYA. All rights reserved.
-    </p>
-  </footer>
-
-  <!-- Add to Cart Success Toast -->
-  <div id="cart-toast" class="cart-toast"
-    role="status" aria-live="polite" aria-atomic="true">
-
-    <span class="toast-check" aria-hidden="true">✓</span>
-
-    <div class="toast-content">
-      <strong id="toast-title">Added to Cart!</strong>
-      <p id="toast-message">Your product was added successfully.</p>
-    </div>
-
-    <button id="toast-close" type="button"
-      aria-label="Dismiss notification">
-      &times;
-    </button>
-  </div>
-
+</div>
 </body>
 </html>

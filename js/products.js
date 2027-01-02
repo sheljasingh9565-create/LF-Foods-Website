@@ -1,130 +1,115 @@
 
 /* =========================================
-   EIYA PRODUCTS PAGE
-   Catalogue, search, sorting and demo cart
+   OMG LAXMI FOODS - PRODUCTS PAGE
+   Supabase product catalogue
 ========================================= */
 
 "use strict";
 
-// Product information
+const SUPABASE_URL =
+  "https://yfmumyaffuieqrxgwzai.supabase.co";
 
-const EIYA_PRODUCTS = [
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_AZMoz9qRxTFvxK8i0rIeFQ_oQHaNwZy";
+
+/*
+  Existing product photographs are used as fallback
+  until the Supabase product records are populated.
+*/
+
+const LOCAL_PRODUCTS = [
   {
-    id: "eiya-product-001",
+    id: "local-egg-noodles",
     name: "Egg Noodles",
     category: "Noodles",
-    description: "Add the verified Egg Noodles product description here.",
-    price: 600,
-    weight: "Pack size to be confirmed",
-    image: "./images/egg noodles.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/egg noodles.jpeg",
+    price: null,
+    is_featured: true
   },
   {
-    id: "eiya-product-002",
+    id: "local-atta-noodles",
     name: "Atta Noodles",
     category: "Noodles",
-    description: "Add the verified Atta Noodles product description here.",
-    price: 700,
-    weight: "Pack size to be confirmed",
-    image: "./images/atta noodle.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/atta noodle.jpeg",
+    price: null,
+    is_featured: true
   },
   {
-    id: "eiya-product-003",
+    id: "local-barnyard-millet",
     name: "Barnyard Millet",
     category: "Millets",
-    description: "Add the verified Barnyard Millet product description here.",
-    price: 100,
-    weight: "Pack size to be confirmed",
-    image: "./images/barnyard noodles.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/barnyard noodles.jpeg",
+    price: null,
+    is_featured: false
   },
   {
-    id: "eiya-product-004",
+    id: "local-instant-noodles",
     name: "Instant Noodles",
     category: "Noodles",
-    description: "Add the verified Instant Noodles product description here.",
-    price: 200,
-    weight: "Pack size to be confirmed",
-    image: "./images/instant noodle.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/instant noodle.jpeg",
+    price: null,
+    is_featured: true
   },
   {
-    id: "eiya-product-005",
-    name: "Ragi",
+    id: "local-ragi-noodles",
+    name: "Ragi Noodles",
     category: "Millets",
-    description: "Add the verified Ragi product description here.",
-    price: 300,
-    weight: "Pack size to be confirmed",
-    image: "./images/ragi noodle.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/ragi noodle.jpeg",
+    price: null,
+    is_featured: true
   },
   {
-    id: "eiya-product-006",
-    name: "Jowar",
+    id: "local-jowar-noodles",
+    name: "Jowar Noodles",
     category: "Millets",
-    description: "Add the verified Jowar product description here.",
-    price: 400,
-    weight: "Pack size to be confirmed",
-    image: "./images/jowar noodle.jpeg",
-    available: true
+    description: "Product information will be updated soon.",
+    image: "images/jowar noodle.jpeg",
+    price: null,
+    is_featured: false
   },
   {
-    id: "eiya-product-007",
+    id: "local-multi-millet-noodles",
     name: "Multi Millet Noodles",
-    category: "Noodles",
-    description: "Add the verified Multi Millet Noodles product description here.",
-    price: 500,
-    weight: "Pack size to be confirmed",
-    image: "./images/multi millet noodle.jpeg",
-    available: true
+    category: "Millets",
+    description: "Product information will be updated soon.",
+    image: "images/multi millet noodle.jpeg",
+    price: null,
+    is_featured: true
   }
 ];
 
+/* Connect to Supabase */
 
-const CART_STORAGE_KEY = "eiya_demo_cart_v1";
+const supabaseClient = window.supabase?.createClient
+  ? window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    )
+  : null;
 
-const productGrid = document.getElementById("product-grid");
-const productSearch = document.getElementById("product-search");
-const productSort = document.getElementById("product-sort");
-const categoryFilters = document.getElementById("category-filters");
-const productTotal = document.getElementById("product-total");
-const emptyProducts = document.getElementById("empty-products");
+/* Page elements */
 
-const cartToggle = document.getElementById("cart-toggle");
-const cartClose = document.getElementById("cart-close");
-const cartDrawer = document.getElementById("cart-drawer");
-const cartOverlay = document.getElementById("cart-overlay");
-const cartItems = document.getElementById("cart-items");
-const cartCount = document.getElementById("cart-count");
-const cartSubtotal = document.getElementById("cart-subtotal");
-const checkoutButton = document.getElementById("checkout-button");
-const cartMessage = document.getElementById("cart-message");
+const grid = document.getElementById("product-grid");
+const searchInput = document.getElementById("product-search");
+const sortSelect = document.getElementById("product-sort");
+const filters = document.getElementById("category-filters");
+const total = document.getElementById("product-total");
+const empty = document.getElementById("empty-products");
+const status = document.getElementById("products-status");
 
-// Toast notification elements
-const cartToast = document.getElementById("cart-toast");
-const toastTitle = document.getElementById("toast-title");
-const toastMessage = document.getElementById("toast-message");
-const toastClose = document.getElementById("toast-close");
-
-let activeCategory = "all";
+let products = [];
+let activeCategory = "All";
 let searchTerm = "";
-let cart = loadCart();
-let toastTimer;
-let buttonTimer;
 
-// Format prices in Indian Rupees
-function formatPrice(amount) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2
-  }).format(amount);
-}
+/* Prevent HTML injection in product text */
 
-// Escape HTML before inserting product details
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -133,408 +118,314 @@ function escapeHTML(value) {
   })[character]);
 }
 
-// Demo-only browser storage
-function loadCart() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(CART_STORAGE_KEY) || "[]"
-    );
+/* Format prices */
 
-    if (!Array.isArray(saved)) return [];
+function formatPrice(value) {
+  const amount = Number(value);
 
-    return saved
-      .filter(item =>
-        item &&
-        typeof item.id === "string" &&
-        Number.isSafeInteger(item.quantity) &&
-        item.quantity > 0
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return "";
+  }
+
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2
+  }).format(amount);
+}
+
+/* Convert Supabase records into displayable products */
+
+function normalizeSupabaseProduct(row) {
+  const images = Array.isArray(row.product_images)
+    ? row.product_images
+    : [];
+
+  const variants = Array.isArray(row.product_variants)
+    ? row.product_variants.filter(variant => variant.is_active)
+    : [];
+
+  const primaryImage = images.slice().sort((a, b) =>
+    Number(b.is_primary) - Number(a.is_primary) ||
+    Number(a.sort_order) - Number(b.sort_order)
+  )[0];
+
+  const localMatch = LOCAL_PRODUCTS.find(product =>
+    product.name.toLowerCase() ===
+    String(row.name || "").toLowerCase()
+  );
+
+  const variantPrices = variants
+    .map(variant => Number(variant.price))
+    .filter(Number.isFinite);
+
+  return {
+    id: row.id,
+    name: row.name || "Product",
+    category: row.categories?.name || "Products",
+    description:
+      row.tagline ||
+      row.description ||
+      "Discover this product from OMG Laxmi Foods.",
+    image:
+      primaryImage?.image_url ||
+      localMatch?.image ||
+      "",
+    price:
+      variantPrices.length
+        ? Math.min(...variantPrices)
+        : Number(row.price),
+    is_featured: Boolean(row.is_featured),
+    variants
+  };
+}
+
+/* Fetch products from Supabase */
+
+async function fetchProducts() {
+  if (!supabaseClient) {
+    throw new Error("Supabase client could not be loaded.");
+  }
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select(`
+      id,
+      name,
+      slug,
+      tagline,
+      description,
+      price,
+      is_active,
+      is_featured,
+      sort_order,
+      categories ( name ),
+      product_images (
+        image_url,
+        alt_text,
+        is_primary,
+        sort_order
+      ),
+      product_variants (
+        variant_name,
+        price,
+        is_active,
+        sort_order
       )
-      .map(item => {
-        const product = EIYA_PRODUCTS.find(p => p.id === item.id);
+    `)
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
 
-        return product
-          ? {
-              id: product.id,
-              quantity: Math.min(item.quantity, 99)
-            }
-          : null;
-      })
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-function saveCart() {
-  try {
-    localStorage.setItem(
-      CART_STORAGE_KEY,
-      JSON.stringify(cart)
-    );
-  } catch {
-    cartMessage.textContent =
-      "Your browser could not save the cart. Check browser settings.";
-  }
-}
-
-function getCartQuantity() {
-  return cart.reduce((total, item) => total + item.quantity, 0);
-}
-
-function getCartSubtotal() {
-  return cart.reduce((total, item) => {
-    const product = EIYA_PRODUCTS.find(p => p.id === item.id);
-    return total + (product ? product.price * item.quantity : 0);
-  }, 0);
-}
-
-// Show the Add to Cart success notification
-function showCartToast(productName) {
-  if (!cartToast || !toastTitle || !toastMessage) {
-    cartMessage.textContent = `${productName} added to your cart.`;
-    return;
+  if (error) {
+    throw error;
   }
 
-  toastTitle.textContent = "Added to Cart!";
-  toastMessage.textContent = `${productName} added successfully.`;
-
-  cartToast.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    cartToast.classList.remove("show");
-  }, 3000);
+  return (data || []).map(normalizeSupabaseProduct);
 }
 
-// Close notification when its close button is clicked
-if (toastClose && cartToast) {
-  toastClose.addEventListener("click", () => {
-    cartToast.classList.remove("show");
-    clearTimeout(toastTimer);
+/* Search, category filtering and sorting */
+
+function getVisibleProducts() {
+  let result = products.filter(product => {
+    const categoryMatch =
+      activeCategory === "All" ||
+      product.category === activeCategory;
+
+    const searchableText = `
+      ${product.name}
+      ${product.category}
+      ${product.description}
+    `.toLowerCase();
+
+    return categoryMatch &&
+      searchableText.includes(searchTerm);
   });
+
+  if (sortSelect.value === "name") {
+    result.sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  }
+
+  if (sortSelect.value === "price-low") {
+    result.sort((a, b) =>
+      (a.price || Infinity) - (b.price || Infinity)
+    );
+  }
+
+  if (sortSelect.value === "price-high") {
+    result.sort((a, b) =>
+      (b.price || 0) - (a.price || 0)
+    );
+  }
+
+  if (sortSelect.value === "featured") {
+    result.sort((a, b) =>
+      Number(b.is_featured) - Number(a.is_featured)
+    );
+  }
+
+  return result;
 }
 
-// Create category buttons
-function renderCategories() {
+/* Category buttons */
 
-    const categories = ["all", "Millets", "Noodles"];
+function renderFilters() {
+  const categories = [
+    "All",
+    ...new Set(products.map(product => product.category).filter(Boolean))
+  ];
 
-  categoryFilters.innerHTML = categories.map(category => `
+  filters.innerHTML = categories.map(category => `
     <button
-      class="category-button ${category === activeCategory ? "active" : ""}"
       type="button"
-      data-category="${escapeHTML(category)}"
-      aria-pressed="${category === activeCategory}"
-    >
-      ${category === "all" ? "All products" : escapeHTML(category)}
+      class="products-filter ${category === activeCategory ? "active" : ""}"
+      data-category="${safeText(category)}"
+      aria-pressed="${category === activeCategory}">
+      ${safeText(category)}
     </button>
   `).join("");
 }
 
-// Search, filter and sort products
-function getVisibleProducts() {
-  const filtered = EIYA_PRODUCTS.filter(product => {
-    const matchesCategory =
-      activeCategory === "all" ||
-      product.category === activeCategory;
+/* Product cards */
 
-    const searchContent = [
-      product.name,
-      product.category,
-      product.description,
-      product.weight
-    ].join(" ").toLowerCase();
-
-    return matchesCategory &&
-      searchContent.includes(searchTerm);
-  });
-
-  switch (productSort.value) {
-    case "price-low":
-      filtered.sort((a, b) => a.price - b.price);
-      break;
-
-    case "price-high":
-      filtered.sort((a, b) => b.price - a.price);
-      break;
-
-    case "name":
-      filtered.sort((a, b) => a.name.localeCompare(b.name));
-      break;
-  }
-
-  return filtered;
-}
-
-// Display product cards
 function renderProducts() {
-  const products = getVisibleProducts();
+  const visible = getVisibleProducts();
 
-  productTotal.textContent =
-    `${products.length} product${products.length === 1 ? "" : "s"}`;
+  total.textContent =
+    `${visible.length} product${visible.length === 1 ? "" : "s"}`;
 
-  emptyProducts.hidden = products.length !== 0;
-  productGrid.hidden = products.length === 0;
+  empty.hidden = visible.length > 0;
+  grid.hidden = visible.length === 0;
 
-  productGrid.innerHTML = products.map(product => `
-    <article class="product-card">
-      <div class="product-image-wrap">
-        <img
-          class="product-image"
-          src="${escapeHTML(product.image)}"
-          alt="${escapeHTML(product.name)}"
-          loading="lazy"
-          onerror="this.onerror=null; this.style.display='none';"
-        >
-        <span class="product-category-label">
-          ${escapeHTML(product.category)}
-        </span>
-      </div>
+  grid.innerHTML = visible.map(product => {
+    const priceText = formatPrice(product.price);
 
-      <div class="product-info">
-        <h3>${escapeHTML(product.name)}</h3>
-
-        <p class="product-description">
-          ${escapeHTML(product.description)}
-        </p>
-
-        <div class="product-price-row">
-          <span class="product-price">${formatPrice(product.price)}</span>
-          <span class="product-weight">${escapeHTML(product.weight)}</span>
-        </div>
-
-        <button
-          class="add-cart-button"
-          type="button"
-          data-add-to-cart="${escapeHTML(product.id)}"
-          ${product.available ? "" : "disabled"}
-        >
-          ${product.available ? "Add to cart +" : "Currently unavailable"}
-        </button>
-      </div>
-    </article>
-  `).join("");
-}
-
-// Add product to cart
-function addToCart(productId, button) {
-  const product = EIYA_PRODUCTS.find(p => p.id === productId);
-
-  if (!product || !product.available) return;
-
-  const existingItem = cart.find(item => item.id === productId);
-
-  if (existingItem) {
-    if (existingItem.quantity >= 99) {
-      cartMessage.textContent = "Maximum quantity reached.";
-      return;
-    }
-
-    existingItem.quantity += 1;
-  } else {
-    cart.push({ id: productId, quantity: 1 });
-  }
-
-  saveCart();
-  renderCart();
-
-  cartMessage.textContent = `${product.name} added to your cart.`;
-
-  // Display success toast
-  showCartToast(product.name);
-
-  // Briefly change the clicked button
-  if (button) {
-    clearTimeout(buttonTimer);
-
-    button.textContent = "✓ Added!";
-    button.classList.add("added");
-
-    buttonTimer = setTimeout(() => {
-      button.textContent = "Add to cart +";
-      button.classList.remove("added");
-    }, 1500);
-  }
-}
-
-// Change item quantity
-function changeQuantity(productId, change) {
-  const item = cart.find(entry => entry.id === productId);
-
-  if (!item) return;
-
-  item.quantity += change;
-
-  if (item.quantity <= 0) {
-    cart = cart.filter(entry => entry.id !== productId);
-  } else if (item.quantity > 99) {
-    item.quantity = 99;
-  }
-
-  saveCart();
-  renderCart();
-}
-
-// Remove an item
-function removeFromCart(productId) {
-  cart = cart.filter(item => item.id !== productId);
-
-  saveCart();
-  renderCart();
-}
-
-// Render cart contents and count
-function renderCart() {
-  cartCount.textContent = String(getCartQuantity());
-  cartSubtotal.textContent = formatPrice(getCartSubtotal());
-
-  checkoutButton.disabled = cart.length === 0;
-
-  if (cart.length === 0) {
-    cartItems.innerHTML = `
-      <p class="cart-empty">
-        Your cart is empty. Explore the EIYA collection to get started.
-      </p>
-    `;
-    return;
-  }
-
-  cartItems.innerHTML = cart.map(item => {
-    const product = EIYA_PRODUCTS.find(p => p.id === item.id);
-
-    if (!product) return "";
+    const image = product.image
+      ? `<img
+           src="${safeText(product.image)}"
+           alt="${safeText(product.name)}"
+           loading="lazy"
+           onerror="this.style.visibility='hidden'">`
+      : "";
 
     return `
-      <article class="cart-item">
-        <img
-          src="${escapeHTML(product.image)}"
-          alt="${escapeHTML(product.name)}"
-          onerror="this.onerror=null; this.style.display='none';"
-        >
+      <article class="products-card">
 
-        <div>
-          <h3>${escapeHTML(product.name)}</h3>
-          <span class="cart-item-price">
-            ${formatPrice(product.price * item.quantity)}
+        <div class="products-card-image">
+          ${image}
+          <span class="products-card-tag">
+            ${safeText(product.category)}
           </span>
-
-          <div class="cart-quantity">
-            <button
-              type="button"
-              data-quantity-id="${escapeHTML(product.id)}"
-              data-change="-1"
-              aria-label="Decrease ${escapeHTML(product.name)} quantity"
-            >−</button>
-
-            <span>${item.quantity}</span>
-
-            <button
-              type="button"
-              data-quantity-id="${escapeHTML(product.id)}"
-              data-change="1"
-              aria-label="Increase ${escapeHTML(product.name)} quantity"
-              ${item.quantity >= 99 ? "disabled" : ""}
-            >+</button>
-          </div>
         </div>
 
-        <button
-          class="cart-remove"
-          type="button"
-          data-remove-id="${escapeHTML(product.id)}"
-          aria-label="Remove ${escapeHTML(product.name)}"
-        >Remove</button>
+        <div class="products-card-body">
+
+          <h3>${safeText(product.name)}</h3>
+
+          <p>${safeText(product.description)}</p>
+
+          <div class="products-card-bottom">
+
+            ${
+              priceText
+                ? `<span class="products-price">${priceText}</span>`
+                : `<span class="products-price pending">Price to be announced</span>`
+            }
+
+            <a class="products-card-link" href="contact.html">
+              Enquire <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+          </div>
+        </div>
       </article>
     `;
   }).join("");
 }
 
-// Open and close cart drawer
-function openCart() {
-  cartDrawer.hidden = false;
-  cartOverlay.hidden = false;
-  document.body.style.overflow = "hidden";
-  cartClose.focus();
+/* Initialise product page */
+
+async function initProducts() {
+  document.getElementById("current-year").textContent =
+    new Date().getFullYear();
+
+  try {
+    const liveProducts = await fetchProducts();
+
+    if (liveProducts.length) {
+      products = liveProducts;
+
+      status.textContent =
+        "Showing the live product catalogue from Supabase.";
+    } else {
+      products = LOCAL_PRODUCTS;
+
+      status.textContent =
+        "Supabase is connected, but the product table is empty. Showing your existing product images.";
+    }
+
+  } catch (error) {
+    console.error("Supabase product catalogue:", error);
+
+    products = LOCAL_PRODUCTS;
+
+    status.textContent =
+      "Showing existing product images. Supabase could not be reached or the product query needs checking.";
+  }
+
+  renderFilters();
+  renderProducts();
 }
 
-function closeCart() {
-  cartDrawer.hidden = true;
-  cartOverlay.hidden = true;
-  document.body.style.overflow = "";
-  cartToggle.focus();
-}
+/* Search event */
 
-// Search and sorting
-productSearch.addEventListener("input", event => {
-  searchTerm = event.target.value.trim().toLowerCase();
+searchInput.addEventListener("input", () => {
+  searchTerm = searchInput.value.trim().toLowerCase();
   renderProducts();
 });
 
-productSort.addEventListener("change", renderProducts);
+/* Sort event */
 
-// Category filters
-categoryFilters.addEventListener("click", event => {
+sortSelect.addEventListener("change", renderProducts);
+
+/* Category event */
+
+filters.addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
+
   if (!button) return;
 
   activeCategory = button.dataset.category;
-  renderCategories();
+
+  renderFilters();
   renderProducts();
 });
 
-// Add-to-cart buttons
-productGrid.addEventListener("click", event => {
-  const button = event.target.closest("[data-add-to-cart]");
-  if (!button) return;
+/* Mobile sidebar */
 
-  addToCart(button.dataset.addToCart, button);
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const mobileOverlay = document.getElementById("mobileOverlay");
+
+function closeMobileMenu() {
+  sidebar?.classList.remove("active");
+  mobileOverlay?.classList.remove("active");
+  document.body.classList.remove("menu-open");
+}
+
+menuToggle?.addEventListener("click", () => {
+  sidebar?.classList.toggle("active");
+  mobileOverlay?.classList.toggle("active");
+  document.body.classList.toggle("menu-open");
 });
 
-// Cart quantity and remove buttons
-cartItems.addEventListener("click", event => {
-  const quantityButton = event.target.closest("[data-quantity-id]");
-  const removeButton = event.target.closest("[data-remove-id]");
+mobileOverlay?.addEventListener("click", closeMobileMenu);
 
-  if (quantityButton) {
-    changeQuantity(
-      quantityButton.dataset.quantityId,
-      Number(quantityButton.dataset.change)
-    );
-  }
-
-  if (removeButton) {
-    removeFromCart(removeButton.dataset.removeId);
-  }
+sidebar?.querySelectorAll(".sidebar-nav a").forEach(link => {
+  link.addEventListener("click", closeMobileMenu);
 });
 
-// Cart controls
-cartToggle.addEventListener("click", openCart);
-cartClose.addEventListener("click", closeCart);
-cartOverlay.addEventListener("click", closeCart);
+/* Start */
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !cartDrawer.hidden) {
-    closeCart();
-  }
-
-  if (event.key === "Escape" && cartToast) {
-    cartToast.classList.remove("show");
-    clearTimeout(toastTimer);
-  }
-});
-
-// Demo-only checkout
-checkoutButton.addEventListener("click", () => {
-  cartMessage.textContent =
-    "Demo cart only: checkout will be enabled after the secure backend is connected.";
-});
-
-// Footer year
-document.getElementById("current-year").textContent =
-  new Date().getFullYear();
-
-// Initial page render
-renderCategories();
-renderProducts();
-renderCart();
+initProducts();
